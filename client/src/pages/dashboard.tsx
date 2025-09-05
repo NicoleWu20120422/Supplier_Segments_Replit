@@ -1,13 +1,13 @@
 import MetricsCards from "@/components/dashboard/metrics-cards";
 import RiskAlerts from "@/components/dashboard/risk-alerts";
-import KraljicMatrix from "@/components/matrix/kraljic-matrix";
+import SupplierSegments from "@/components/matrix/supplier-segments";
 import Charts from "@/components/analytics/charts";
 import SupplierTable from "@/components/suppliers/supplier-table";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useSuppliers } from "@/hooks/use-suppliers";
-import { QUADRANTS, getRiskLevel, RISK_LEVELS, formatCurrency, formatPercentage } from "@/lib/constants";
+import { SUPPLIER_SEGMENTS, getRiskLevel, RISK_LEVELS, formatCurrency, formatPercentage } from "@/lib/constants";
 
 function SupplierInsights() {
   const { data: suppliers } = useSuppliers();
@@ -33,7 +33,7 @@ function SupplierInsights() {
             {topRiskSuppliers.map((supplier) => {
               const riskLevel = getRiskLevel(parseFloat(supplier.riskScore));
               const riskStyle = RISK_LEVELS[riskLevel];
-              const quadrant = QUADRANTS[supplier.quadrant];
+              const segment = SUPPLIER_SEGMENTS[supplier.segmentType];
               
               return (
                 <div
@@ -46,7 +46,7 @@ function SupplierInsights() {
                     <div>
                       <p className="font-medium text-foreground text-sm">{supplier.name}</p>
                       <p className="text-xs text-muted-foreground">
-                        {quadrant.label} • {formatCurrency(supplier.annualSpend)} annual
+                        {segment.label} • {formatCurrency(supplier.annualSpend)} annual
                       </p>
                     </div>
                   </div>
@@ -74,7 +74,7 @@ function SupplierInsights() {
         <CardContent>
           <div className="space-y-4">
             {topPerformers.map((supplier) => {
-              const quadrant = QUADRANTS[supplier.quadrant];
+              const segment = SUPPLIER_SEGMENTS[supplier.segmentType];
               
               return (
                 <div
@@ -87,7 +87,7 @@ function SupplierInsights() {
                     <div>
                       <p className="font-medium text-foreground text-sm">{supplier.name}</p>
                       <p className="text-xs text-muted-foreground">
-                        {quadrant.label} • {formatCurrency(supplier.annualSpend)} annual
+                        {segment.label} • {formatCurrency(supplier.annualSpend)} annual
                       </p>
                     </div>
                   </div>
@@ -118,7 +118,7 @@ export default function Dashboard() {
       
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2">
-          <KraljicMatrix />
+          <SupplierSegments />
         </div>
         <div>
           <SupplierInsights />

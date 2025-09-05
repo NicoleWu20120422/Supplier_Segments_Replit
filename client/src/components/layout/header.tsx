@@ -12,7 +12,7 @@ export default function Header() {
 
   const navItems = [
     { href: "/dashboard", label: "Dashboard" },
-    { href: "/matrix", label: "Matrix" },
+    { href: "/matrix", label: "Segmentation" },
     { href: "/suppliers", label: "Suppliers" },
   ];
 

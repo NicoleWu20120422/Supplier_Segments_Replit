@@ -27,128 +27,148 @@ export class MemStorage implements IStorage {
   }
 
   private seedInitialData() {
-    // Strategic suppliers
-    const strategic1: Supplier = {
+    // Innovative Partnership
+    const innovative1: Supplier = {
       id: randomUUID(),
       name: "TechCorp Solutions",
       category: "Technology Hardware",
-      quadrant: "strategic",
+      segmentType: "innovative_partnerships" as const,
       annualSpend: "2400000.00",
       riskScore: "9.2",
       performanceScore: "94.20",
       esgScore: "A",
       innovationPotential: 9,
-      matrixPosition: { x: 20, y: 30 },
+      supplierComplexity: "high" as const,
+      marketAvailability: "few_alternatives" as const,
+      businessCriticality: "strategic" as const,
+      relationshipType: "partnership" as const,
       contactInfo: { email: "contact@techcorp.com", phone: "+1-555-0123" },
-      tags: ["critical", "technology"],
-      notes: "Primary technology supplier with high innovation potential",
+      tags: ["critical", "technology", "innovation"],
+      notes: "Primary technology supplier with high innovation potential and strategic partnership",
       createdAt: new Date(),
       updatedAt: new Date(),
     };
 
-    const strategic2: Supplier = {
+    // Switch Candidate
+    const switch1: Supplier = {
       id: randomUUID(),
-      name: "GlobalSteel Ltd",
-      category: "Raw Materials",
-      quadrant: "strategic",
-      annualSpend: "1800000.00",
+      name: "Underperform Industries",
+      category: "Manufacturing",
+      segmentType: "switch_candidates" as const,
+      annualSpend: "800000.00",
       riskScore: "8.7",
-      performanceScore: "91.50",
-      esgScore: "B+",
-      innovationPotential: 6,
-      matrixPosition: { x: 40, y: 60 },
-      contactInfo: { email: "orders@globalsteel.com", phone: "+1-555-0456" },
-      tags: ["materials", "high-risk"],
-      notes: "Key raw materials supplier with geopolitical risk concerns",
+      performanceScore: "65.50",
+      esgScore: "C",
+      innovationPotential: 2,
+      supplierComplexity: "medium" as const,
+      marketAvailability: "many_alternatives" as const,
+      businessCriticality: "important" as const,
+      relationshipType: "transactional" as const,
+      contactInfo: { email: "orders@underperform.com", phone: "+1-555-0456" },
+      tags: ["underperforming", "replacement-target"],
+      notes: "Poor performance metrics, actively seeking replacement",
       createdAt: new Date(),
       updatedAt: new Date(),
     };
 
-    // Leverage suppliers
-    const leverage1: Supplier = {
+    // Trusted Supplier
+    const trusted1: Supplier = {
       id: randomUUID(),
-      name: "Standard Materials Inc",
+      name: "Reliable Materials Inc",
       category: "Raw Materials",
-      quadrant: "leverage",
+      segmentType: "trusted_suppliers" as const,
       annualSpend: "980000.00",
       riskScore: "3.4",
       performanceScore: "98.40",
       esgScore: "A+",
       innovationPotential: 4,
-      matrixPosition: { x: 35, y: 25 },
-      contactInfo: { email: "sales@standardmaterials.com", phone: "+1-555-0789" },
-      tags: ["reliable", "cost-effective"],
-      notes: "Excellent performance with competitive pricing",
+      supplierComplexity: "medium" as const,
+      marketAvailability: "limited_alternatives" as const,
+      businessCriticality: "important" as const,
+      relationshipType: "collaborative" as const,
+      contactInfo: { email: "sales@reliablematerials.com", phone: "+1-555-0789" },
+      tags: ["reliable", "high-performance", "trusted"],
+      notes: "Excellent performance with consistent delivery and quality",
       createdAt: new Date(),
       updatedAt: new Date(),
     };
 
-    const leverage2: Supplier = {
+    // Commodity Partnership
+    const commodity1: Supplier = {
       id: randomUUID(),
       name: "Bulk Commodities Co",
       category: "Commodities",
-      quadrant: "leverage",
+      segmentType: "commodity_partnerships" as const,
       annualSpend: "1200000.00",
       riskScore: "2.8",
       performanceScore: "97.10",
       esgScore: "A",
       innovationPotential: 3,
-      matrixPosition: { x: 60, y: 50 },
+      supplierComplexity: "low" as const,
+      marketAvailability: "many_alternatives" as const,
+      businessCriticality: "routine" as const,
+      relationshipType: "transactional" as const,
       contactInfo: { email: "procurement@bulkcommodities.com", phone: "+1-555-0321" },
-      tags: ["volume", "efficient"],
-      notes: "High volume supplier with excellent logistics",
+      tags: ["commodity", "efficient", "standard"],
+      notes: "High volume commodity supplier with market-standard pricing",
       createdAt: new Date(),
       updatedAt: new Date(),
     };
 
-    // Bottleneck suppliers
-    const bottleneck1: Supplier = {
+    // Proprietary Information
+    const proprietary1: Supplier = {
       id: randomUUID(),
-      name: "Rare Materials Ltd",
-      category: "Specialty Components",
-      quadrant: "bottleneck",
-      annualSpend: "340000.00",
+      name: "SecureData Systems",
+      category: "IT Security",
+      segmentType: "proprietary_information" as const,
+      annualSpend: "450000.00",
       riskScore: "7.9",
-      performanceScore: "89.10",
-      esgScore: "B+",
+      performanceScore: "92.10",
+      esgScore: "A-",
       innovationPotential: 7,
-      matrixPosition: { x: 55, y: 65 },
-      contactInfo: { email: "info@rarematerials.com", phone: "+1-555-0654" },
-      tags: ["specialty", "limited-sources"],
-      notes: "Limited alternative suppliers available",
+      supplierComplexity: "high" as const,
+      marketAvailability: "few_alternatives" as const,
+      businessCriticality: "critical" as const,
+      relationshipType: "partnership" as const,
+      contactInfo: { email: "info@securedata.com", phone: "+1-555-0654" },
+      tags: ["security", "confidential", "specialized"],
+      notes: "Handles sensitive data and proprietary information systems",
       createdAt: new Date(),
       updatedAt: new Date(),
     };
 
-    // Non-critical suppliers
-    const nonCritical1: Supplier = {
+    // Supplier Integration
+    const integration1: Supplier = {
       id: randomUUID(),
-      name: "Office Supplies Co",
-      category: "Office Equipment",
-      quadrant: "non-critical",
-      annualSpend: "45000.00",
-      riskScore: "1.2",
+      name: "Integrated Logistics",
+      category: "Logistics & Supply Chain",
+      segmentType: "supplier_integration" as const,
+      annualSpend: "650000.00",
+      riskScore: "4.2",
       performanceScore: "95.30",
-      esgScore: "B",
-      innovationPotential: 2,
-      matrixPosition: { x: 40, y: 30 },
-      contactInfo: { email: "orders@officesupplies.com", phone: "+1-555-0987" },
-      tags: ["routine", "office"],
-      notes: "Standard office supplies procurement",
+      esgScore: "B+",
+      innovationPotential: 5,
+      supplierComplexity: "high" as const,
+      marketAvailability: "limited_alternatives" as const,
+      businessCriticality: "critical" as const,
+      relationshipType: "integration" as const,
+      contactInfo: { email: "operations@integratedlogistics.com", phone: "+1-555-0987" },
+      tags: ["integrated", "logistics", "critical-operations"],
+      notes: "Deeply integrated into our supply chain operations",
       createdAt: new Date(),
       updatedAt: new Date(),
     };
 
-    [strategic1, strategic2, leverage1, leverage2, bottleneck1, nonCritical1].forEach(supplier => {
+    [innovative1, switch1, trusted1, commodity1, proprietary1, integration1].forEach(supplier => {
       this.suppliers.set(supplier.id, supplier);
     });
 
     // Seed alerts
     const alert1: Alert = {
       id: randomUUID(),
-      supplierId: strategic1.id,
-      type: "risk",
-      severity: "high",
+      supplierId: innovative1.id,
+      type: "risk" as const,
+      severity: "high" as const,
       title: "Elevated Risk Score",
       description: "TechCorp Solutions risk score has increased to 9.2 due to supply chain disruptions",
       isRead: 0,
@@ -157,11 +177,11 @@ export class MemStorage implements IStorage {
 
     const alert2: Alert = {
       id: randomUUID(),
-      supplierId: strategic2.id,
-      type: "risk",
-      severity: "medium",
-      title: "Geopolitical Risk Alert",
-      description: "GlobalSteel Ltd operations may be affected by regional trade tensions",
+      supplierId: switch1.id,
+      type: "performance" as const,
+      severity: "critical" as const,
+      title: "Performance Degradation",
+      description: "Underperform Industries showing significant performance decline - replacement recommended",
       isRead: 0,
       createdAt: new Date(),
     };

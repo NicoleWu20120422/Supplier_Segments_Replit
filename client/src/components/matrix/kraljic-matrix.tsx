@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Download, Edit } from "lucide-react";
 import { useSuppliers, useUpdateSupplier } from "@/hooks/use-suppliers";
-import { QUADRANTS, RISK_LEVELS, getRiskLevel } from "@/lib/constants";
+import { SUPPLIER_SEGMENTS, SUPPLIER_COMPLEXITY, MARKET_AVAILABILITY, BUSINESS_CRITICALITY, RELATIONSHIP_TYPE, RISK_LEVELS, getRiskLevel } from "@/lib/constants";
 import type { Supplier } from "@shared/schema";
 
 interface SupplierDotProps {
@@ -111,7 +111,7 @@ export default function KraljicMatrix() {
     <Card className="border border-border shadow-sm" data-testid="kraljic-matrix">
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle className="text-xl font-bold">Kraljic Matrix</CardTitle>
+          <CardTitle className="text-xl font-bold">Supplier Segmentation Overview</CardTitle>
           <div className="flex items-center space-x-2">
             <Button 
               variant="secondary" 

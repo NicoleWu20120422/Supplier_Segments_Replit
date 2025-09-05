@@ -127,8 +127,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const avgPerformance = suppliers.reduce((sum, s) => sum + parseFloat(s.performanceScore), 0) / totalSuppliers;
       const unreadAlerts = alerts.filter(a => a.isRead === 0).length;
 
-      const quadrantCounts = suppliers.reduce((acc, s) => {
-        acc[s.quadrant] = (acc[s.quadrant] || 0) + 1;
+      const segmentCounts = suppliers.reduce((acc, s) => {
+        acc[s.segmentType] = (acc[s.segmentType] || 0) + 1;
         return acc;
       }, {} as Record<string, number>);
 
@@ -138,7 +138,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         avgRiskScore: Math.round(avgRiskScore * 10) / 10,
         avgPerformance: Math.round(avgPerformance * 100) / 100,
         unreadAlerts,
-        quadrantCounts,
+        segmentCounts,
       });
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch analytics" });

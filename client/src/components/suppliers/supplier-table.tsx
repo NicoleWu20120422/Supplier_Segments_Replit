@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Eye, Edit, MoreVertical, Search, Download, Building } from "lucide-react";
 import { useSuppliers } from "@/hooks/use-suppliers";
-import { QUADRANTS, getRiskLevel, RISK_LEVELS, formatCurrency, formatPercentage } from "@/lib/constants";
+import { SUPPLIER_SEGMENTS, getRiskLevel, RISK_LEVELS, formatCurrency, formatPercentage } from "@/lib/constants";
 import type { Supplier } from "@shared/schema";
 
 interface SupplierTableProps {
@@ -25,7 +25,7 @@ export default function SupplierTable({ onEdit, onView }: SupplierTableProps) {
   const filteredSuppliers = suppliers?.filter(supplier => {
     const matchesSearch = supplier.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          supplier.category.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesQuadrant = selectedQuadrant === "all" || supplier.quadrant === selectedQuadrant;
+    const matchesQuadrant = selectedQuadrant === "all" || supplier.segmentType === selectedQuadrant;
     
     return matchesSearch && matchesQuadrant;
   }) || [];
@@ -38,15 +38,19 @@ export default function SupplierTable({ onEdit, onView }: SupplierTableProps) {
     if (!filteredSuppliers.length) return;
     
     const csv = [
-      ['Name', 'Category', 'Quadrant', 'Annual Spend', 'Risk Score', 'Performance', 'ESG Score'],
+      ['Name', 'Category', 'Segment', 'Annual Spend', 'Risk Score', 'Performance', 'ESG Score', 'Complexity', 'Market Availability', 'Business Criticality', 'Relationship Type'],
       ...filteredSuppliers.map(s => [
         s.name,
         s.category,
-        s.quadrant,
+        s.segmentType,
         s.annualSpend,
         s.riskScore,
         s.performanceScore,
-        s.esgScore
+        s.esgScore,
+        s.supplierComplexity,
+        s.marketAvailability,
+        s.businessCriticality,
+        s.relationshipType
       ])
     ].map(row => row.join(',')).join('\n');
     
@@ -81,14 +85,14 @@ export default function SupplierTable({ onEdit, onView }: SupplierTableProps) {
           </div>
           
           <Select value={selectedQuadrant} onValueChange={setSelectedQuadrant}>
-            <SelectTrigger className="w-48" data-testid="quadrant-filter">
-              <SelectValue placeholder="All Quadrants" />
+            <SelectTrigger className="w-48" data-testid="segment-filter">
+              <SelectValue placeholder="All Segments" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">All Quadrants</SelectItem>
-              {Object.entries(QUADRANTS).map(([key, quadrant]) => (
+              <SelectItem value="all">All Segments</SelectItem>
+              {Object.entries(SUPPLIER_SEGMENTS).map(([key, segment]) => (
                 <SelectItem key={key} value={key}>
-                  {quadrant.label}
+                  {segment.label}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -107,7 +111,7 @@ export default function SupplierTable({ onEdit, onView }: SupplierTableProps) {
           <TableHeader>
             <TableRow>
               <TableHead>Supplier</TableHead>
-              <TableHead>Quadrant</TableHead>
+              <TableHead>Segment</TableHead>
               <TableHead>Annual Spend</TableHead>
               <TableHead>Risk Score</TableHead>
               <TableHead>Performance</TableHead>
@@ -117,7 +121,7 @@ export default function SupplierTable({ onEdit, onView }: SupplierTableProps) {
           </TableHeader>
           <TableBody>
             {paginatedSuppliers.map((supplier) => {
-              const quadrant = QUADRANTS[supplier.quadrant];
+              const segment = SUPPLIER_SEGMENTS[supplier.segmentType];
               const riskLevel = getRiskLevel(parseFloat(supplier.riskScore));
               const riskStyle = RISK_LEVELS[riskLevel];
               
@@ -138,10 +142,10 @@ export default function SupplierTable({ onEdit, onView }: SupplierTableProps) {
                   <TableCell>
                     <Badge 
                       variant="secondary" 
-                      className={`bg-${quadrant.color}/10 text-${quadrant.color}`}
-                      data-testid={`quadrant-badge-${supplier.id}`}
+                      className={`bg-${segment.color}/10 text-${segment.color}`}
+                      data-testid={`segment-badge-${supplier.id}`}
                     >
-                      {quadrant.label}
+                      {segment.label}
                     </Badge>
                   </TableCell>
                   

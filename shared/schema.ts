@@ -7,13 +7,16 @@ export const suppliers = pgTable("suppliers", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   category: text("category").notNull(),
-  quadrant: text("quadrant").notNull().$type<"strategic" | "leverage" | "bottleneck" | "non-critical">(),
+  segmentType: text("segment_type").notNull().$type<"trusted_suppliers" | "switch_candidates" | "commodity_partnerships" | "innovative_partnerships" | "proprietary_information" | "supplier_integration">(),
   annualSpend: decimal("annual_spend", { precision: 12, scale: 2 }).notNull(),
   riskScore: decimal("risk_score", { precision: 3, scale: 1 }).notNull(),
   performanceScore: decimal("performance_score", { precision: 5, scale: 2 }).notNull(),
   esgScore: text("esg_score").notNull(),
   innovationPotential: integer("innovation_potential").notNull(),
-  matrixPosition: jsonb("matrix_position").$type<{ x: number; y: number }>().notNull(),
+  supplierComplexity: text("supplier_complexity").notNull().$type<"low" | "medium" | "high">(),
+  marketAvailability: text("market_availability").notNull().$type<"many_alternatives" | "limited_alternatives" | "few_alternatives" | "monopolistic">(),
+  businessCriticality: text("business_criticality").notNull().$type<"routine" | "important" | "critical" | "strategic">(),
+  relationshipType: text("relationship_type").notNull().$type<"transactional" | "collaborative" | "partnership" | "integration">(),
   contactInfo: jsonb("contact_info").$type<{
     email?: string;
     phone?: string;

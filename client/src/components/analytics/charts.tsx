@@ -2,14 +2,14 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PieChart, TrendingUp } from "lucide-react";
 import { useSuppliers, useAnalytics } from "@/hooks/use-suppliers";
-import { QUADRANTS } from "@/lib/constants";
+import { SUPPLIER_SEGMENTS } from "@/lib/constants";
 
 export default function Charts() {
   const { data: suppliers } = useSuppliers();
   const { data: analytics } = useAnalytics();
 
-  const quadrantData = analytics?.quadrantCounts || {};
-  const total = Object.values(quadrantData).reduce((sum, count) => sum + count, 0);
+  const segmentData = analytics?.segmentCounts || {};
+  const total = Object.values(segmentData).reduce((sum, count) => sum + count, 0);
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8" data-testid="analytics-charts">
@@ -34,19 +34,19 @@ export default function Charts() {
           <div className="chart-container" data-testid="distribution-chart">
             <div className="text-center text-muted-foreground">
               <PieChart className="w-16 h-16 mx-auto mb-4 text-muted-foreground/50" />
-              <p className="text-sm mb-4">Supplier Distribution by Quadrant</p>
+              <p className="text-sm mb-4">Supplier Distribution by Segment</p>
               
               {/* Simple distribution display */}
               <div className="space-y-3">
-                {Object.entries(QUADRANTS).map(([key, quadrant]) => {
-                  const count = quadrantData[key] || 0;
+                {Object.entries(SUPPLIER_SEGMENTS).map(([key, segment]) => {
+                  const count = segmentData[key] || 0;
                   const percentage = total > 0 ? Math.round((count / total) * 100) : 0;
                   
                   return (
                     <div key={key} className="flex items-center justify-between p-2 bg-muted/20 rounded">
                       <div className="flex items-center space-x-2">
-                        <div className={`w-3 h-3 rounded-full bg-${quadrant.color}`} />
-                        <span className="text-sm font-medium">{quadrant.label}</span>
+                        <div className={`w-3 h-3 rounded-full bg-${segment.color}`} />
+                        <span className="text-sm font-medium">{segment.label}</span>
                       </div>
                       <div className="text-right">
                         <span className="text-sm font-medium">{count}</span>
@@ -72,9 +72,9 @@ export default function Charts() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all-categories">All Categories</SelectItem>
-                {Object.entries(QUADRANTS).map(([key, quadrant]) => (
+                {Object.entries(SUPPLIER_SEGMENTS).map(([key, segment]) => (
                   <SelectItem key={key} value={key}>
-                    {quadrant.label}
+                    {segment.label}
                   </SelectItem>
                 ))}
               </SelectContent>

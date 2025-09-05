@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { insertSupplierSchema, type InsertSupplier, type Supplier } from "@shared/schema";
 import { useCreateSupplier, useUpdateSupplier } from "@/hooks/use-suppliers";
 import { useToast } from "@/hooks/use-toast";
-import { QUADRANTS } from "@/lib/constants";
+import { SUPPLIER_SEGMENTS, SUPPLIER_COMPLEXITY, MARKET_AVAILABILITY, BUSINESS_CRITICALITY, RELATIONSHIP_TYPE } from "@/lib/constants";
 
 interface SupplierFormProps {
   supplier?: Supplier;
@@ -27,26 +27,32 @@ export default function SupplierForm({ supplier, onSuccess, onCancel }: Supplier
     defaultValues: supplier ? {
       name: supplier.name,
       category: supplier.category,
-      quadrant: supplier.quadrant,
+      segmentType: supplier.segmentType,
       annualSpend: supplier.annualSpend,
       riskScore: supplier.riskScore,
       performanceScore: supplier.performanceScore,
       esgScore: supplier.esgScore,
       innovationPotential: supplier.innovationPotential,
-      matrixPosition: supplier.matrixPosition,
+      supplierComplexity: supplier.supplierComplexity,
+      marketAvailability: supplier.marketAvailability,
+      businessCriticality: supplier.businessCriticality,
+      relationshipType: supplier.relationshipType,
       contactInfo: supplier.contactInfo,
       tags: supplier.tags,
       notes: supplier.notes,
     } : {
       name: "",
       category: "",
-      quadrant: "non-critical",
+      segmentType: "commodity_partnerships",
       annualSpend: "0",
       riskScore: "1.0",
       performanceScore: "50.0",
       esgScore: "C",
       innovationPotential: 1,
-      matrixPosition: { x: 25, y: 25 },
+      supplierComplexity: "low",
+      marketAvailability: "many_alternatives",
+      businessCriticality: "routine",
+      relationshipType: "transactional",
       contactInfo: {},
       tags: [],
       notes: "",
@@ -119,20 +125,20 @@ export default function SupplierForm({ supplier, onSuccess, onCancel }: Supplier
 
               <FormField
                 control={form.control}
-                name="quadrant"
+                name="segmentType"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Quadrant</FormLabel>
+                    <FormLabel>Supplier Segment</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
-                        <SelectTrigger data-testid="select-quadrant">
-                          <SelectValue placeholder="Select quadrant" />
+                        <SelectTrigger data-testid="select-segment-type">
+                          <SelectValue placeholder="Select supplier segment" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {Object.entries(QUADRANTS).map(([key, quadrant]) => (
+                        {Object.entries(SUPPLIER_SEGMENTS).map(([key, segment]) => (
                           <SelectItem key={key} value={key}>
-                            {quadrant.label}
+                            {segment.label}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -248,6 +254,106 @@ export default function SupplierForm({ supplier, onSuccess, onCancel }: Supplier
                         data-testid="input-innovation-potential"
                       />
                     </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="supplierComplexity"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Supplier Complexity</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-supplier-complexity">
+                          <SelectValue placeholder="Select complexity level" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {Object.entries(SUPPLIER_COMPLEXITY).map(([key, complexity]) => (
+                          <SelectItem key={key} value={key}>
+                            {complexity.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="marketAvailability"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Market Availability</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-market-availability">
+                          <SelectValue placeholder="Select market availability" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {Object.entries(MARKET_AVAILABILITY).map(([key, availability]) => (
+                          <SelectItem key={key} value={key}>
+                            {availability.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="businessCriticality"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Business Criticality</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-business-criticality">
+                          <SelectValue placeholder="Select business criticality" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {Object.entries(BUSINESS_CRITICALITY).map(([key, criticality]) => (
+                          <SelectItem key={key} value={key}>
+                            {criticality.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="relationshipType"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Relationship Type</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger data-testid="select-relationship-type">
+                          <SelectValue placeholder="Select relationship type" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {Object.entries(RELATIONSHIP_TYPE).map(([key, relationship]) => (
+                          <SelectItem key={key} value={key}>
+                            {relationship.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <FormMessage />
                   </FormItem>
                 )}
