@@ -38,7 +38,7 @@ export default function SupplierTable({ onEdit, onView }: SupplierTableProps) {
     if (!filteredSuppliers.length) return;
     
     const csv = [
-      ['Name', 'Category', 'Segment', 'Annual Spend', 'Risk Score', 'Performance', 'ESG Score', 'Complexity', 'Market Availability', 'Business Criticality', 'Relationship Type'],
+      ['Name', 'Category', 'Segment', 'Annual Spend', 'Risk Score', 'Performance', 'Complexity', 'Market Availability', 'Business Criticality', 'Relationship Type'],
       ...filteredSuppliers.map(s => [
         s.name,
         s.category,
@@ -46,7 +46,6 @@ export default function SupplierTable({ onEdit, onView }: SupplierTableProps) {
         s.annualSpend,
         s.riskScore,
         s.performanceScore,
-        s.esgScore,
         s.supplierComplexity,
         s.marketAvailability,
         s.businessCriticality,
@@ -115,7 +114,6 @@ export default function SupplierTable({ onEdit, onView }: SupplierTableProps) {
               <TableHead>Annual Spend</TableHead>
               <TableHead>Risk Score</TableHead>
               <TableHead>Performance</TableHead>
-              <TableHead>ESG Score</TableHead>
               <TableHead className="w-24">Actions</TableHead>
             </TableRow>
           </TableHeader>
@@ -179,11 +177,6 @@ export default function SupplierTable({ onEdit, onView }: SupplierTableProps) {
                     </div>
                   </TableCell>
                   
-                  <TableCell>
-                    <Badge variant="outline" className="text-chart-3 border-chart-3">
-                      {supplier.esgScore}
-                    </Badge>
-                  </TableCell>
                   
                   <TableCell>
                     <div className="flex items-center space-x-1">

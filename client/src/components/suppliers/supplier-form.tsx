@@ -31,7 +31,6 @@ export default function SupplierForm({ supplier, onSuccess, onCancel }: Supplier
       annualSpend: supplier.annualSpend,
       riskScore: supplier.riskScore,
       performanceScore: supplier.performanceScore,
-      esgScore: supplier.esgScore,
       innovationPotential: supplier.innovationPotential,
       supplierComplexity: supplier.supplierComplexity,
       marketAvailability: supplier.marketAvailability,
@@ -47,7 +46,6 @@ export default function SupplierForm({ supplier, onSuccess, onCancel }: Supplier
       annualSpend: "0",
       riskScore: "1.0",
       performanceScore: "50.0",
-      esgScore: "C",
       innovationPotential: 1,
       supplierComplexity: "low",
       marketAvailability: "many_alternatives",
@@ -206,36 +204,6 @@ export default function SupplierForm({ supplier, onSuccess, onCancel }: Supplier
                 )}
               />
 
-              <FormField
-                control={form.control}
-                name="esgScore"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>ESG Score</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger data-testid="select-esg-score">
-                          <SelectValue placeholder="Select ESG score" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="A+">A+</SelectItem>
-                        <SelectItem value="A">A</SelectItem>
-                        <SelectItem value="A-">A-</SelectItem>
-                        <SelectItem value="B+">B+</SelectItem>
-                        <SelectItem value="B">B</SelectItem>
-                        <SelectItem value="B-">B-</SelectItem>
-                        <SelectItem value="C+">C+</SelectItem>
-                        <SelectItem value="C">C</SelectItem>
-                        <SelectItem value="C-">C-</SelectItem>
-                        <SelectItem value="D">D</SelectItem>
-                        <SelectItem value="F">F</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
 
               <FormField
                 control={form.control}

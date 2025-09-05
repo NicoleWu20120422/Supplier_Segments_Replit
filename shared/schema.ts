@@ -11,7 +11,6 @@ export const suppliers = pgTable("suppliers", {
   annualSpend: decimal("annual_spend", { precision: 12, scale: 2 }).notNull(),
   riskScore: decimal("risk_score", { precision: 3, scale: 1 }).notNull(),
   performanceScore: decimal("performance_score", { precision: 5, scale: 2 }).notNull(),
-  esgScore: text("esg_score").notNull(),
   innovationPotential: integer("innovation_potential").notNull(),
   supplierComplexity: text("supplier_complexity").notNull().$type<"low" | "medium" | "high">(),
   marketAvailability: text("market_availability").notNull().$type<"many_alternatives" | "limited_alternatives" | "few_alternatives" | "monopolistic">(),

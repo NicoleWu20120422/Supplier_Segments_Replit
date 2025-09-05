@@ -29,7 +29,7 @@ Preferred communication style: Simple, everyday language.
 - **Primary Database**: PostgreSQL via Neon serverless database
 - **ORM**: Drizzle ORM with migrations support for schema management
 - **Schema Design**: Two main entities:
-  - `suppliers`: Core supplier information with quadrant positioning, risk scores, performance metrics, ESG ratings, and matrix coordinates
+  - `suppliers`: Core supplier information with segmentation positioning, risk scores, performance metrics, and segmentation coordinates
   - `alerts`: Risk and compliance alerts linked to suppliers with severity levels and read status
 - **Data Types**: Decimal precision for financial data, JSONB for flexible nested data structures (contact info, matrix positions)
 
