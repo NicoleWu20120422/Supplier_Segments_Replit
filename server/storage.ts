@@ -203,13 +203,27 @@ export class MemStorage implements IStorage {
   }
 
   async createSupplier(insertSupplier: InsertSupplier): Promise<Supplier> {
+    // Calculate segment type automatically using scoring algorithm
+    const criteria: SupplierCriteria = {
+      riskScore: parseFloat(insertSupplier.riskScore),
+      performanceScore: parseFloat(insertSupplier.performanceScore),
+      innovationPotential: insertSupplier.innovationPotential,
+      supplierComplexity: insertSupplier.supplierComplexity as "low" | "medium" | "high",
+      marketAvailability: insertSupplier.marketAvailability as "many_alternatives" | "limited_alternatives" | "few_alternatives" | "monopolistic",
+      businessCriticality: insertSupplier.businessCriticality as "routine" | "important" | "critical" | "strategic",
+      relationshipType: insertSupplier.relationshipType as "transactional" | "collaborative" | "partnership" | "integration",
+    };
+
+    const segmentType = determineSupplierSegment(criteria);
+
     const id = randomUUID();
     const supplier: Supplier = {
-      ...insertSupplier, segmentType: insertSupplier.segmentType as typeof insertSupplier.segmentType,
+      ...insertSupplier,
+      segmentType,
       id,
       createdAt: new Date(),
       updatedAt: new Date(),
-    };
+    } as Supplier;
     this.suppliers.set(id, supplier);
     return supplier;
   }
@@ -220,9 +234,28 @@ export class MemStorage implements IStorage {
 
     const updated: Supplier = {
       ...existing,
-      ...updateSupplier, segmentType: updateSupplier.segmentType as any,
+      ...updateSupplier,
       updatedAt: new Date(),
-    };
+    } as Supplier;
+
+    // Recalculate segment type if relevant criteria changed
+    if (updateSupplier.riskScore || updateSupplier.performanceScore || updateSupplier.innovationPotential ||
+        updateSupplier.supplierComplexity || updateSupplier.marketAvailability || 
+        updateSupplier.businessCriticality || updateSupplier.relationshipType) {
+      
+      const criteria: SupplierCriteria = {
+        riskScore: parseFloat(updated.riskScore),
+        performanceScore: parseFloat(updated.performanceScore),
+        innovationPotential: updated.innovationPotential,
+        supplierComplexity: updated.supplierComplexity,
+        marketAvailability: updated.marketAvailability,
+        businessCriticality: updated.businessCriticality,
+        relationshipType: updated.relationshipType,
+      };
+
+      updated.segmentType = determineSupplierSegment(criteria);
+    }
+
     this.suppliers.set(id, updated);
     return updated;
   }
@@ -240,7 +273,10 @@ export class MemStorage implements IStorage {
   async createAlert(insertAlert: InsertAlert): Promise<Alert> {
     const id = randomUUID();
     const alert: Alert = {
-      ...insertAlert, type: insertAlert.type as typeof insertAlert.type, severity: insertAlert.severity as typeof insertAlert.severity,
+      ...insertAlert,
+      type: insertAlert.type as "risk" | "performance" | "contract" | "compliance",
+      severity: insertAlert.severity as "low" | "medium" | "high" | "critical",
+      supplierId: insertAlert.supplierId || null,
       id,
       createdAt: new Date(),
     };

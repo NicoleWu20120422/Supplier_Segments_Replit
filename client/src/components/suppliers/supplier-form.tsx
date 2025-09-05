@@ -32,7 +32,6 @@ export default function SupplierForm({ supplier, onSuccess, onCancel }: Supplier
     defaultValues: supplier ? {
       name: supplier.name,
       category: supplier.category,
-      segmentType: supplier.segmentType,
       annualSpend: supplier.annualSpend,
       riskScore: supplier.riskScore,
       performanceScore: supplier.performanceScore,
@@ -47,7 +46,6 @@ export default function SupplierForm({ supplier, onSuccess, onCancel }: Supplier
     } : {
       name: "",
       category: "",
-      segmentType: "commodity_partnerships",
       annualSpend: "0",
       riskScore: "1.0",
       performanceScore: "50.0",
@@ -109,8 +107,7 @@ export default function SupplierForm({ supplier, onSuccess, onCancel }: Supplier
         const recommendation = getSegmentRecommendation(criteria);
         setSegmentRecommendation(recommendation);
         
-        // Auto-update segment field with recommendation
-        form.setValue("segmentType", recommendation.segment);
+        // Note: Segment type is now auto-calculated by backend
       }
     });
 

@@ -40,6 +40,7 @@ export const alerts = pgTable("alerts", {
 
 export const insertSupplierSchema = createInsertSchema(suppliers).omit({
   id: true,
+  segmentType: true, // Auto-calculated by scoring algorithm
   createdAt: true,
   updatedAt: true,
 });
