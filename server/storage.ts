@@ -1,4 +1,5 @@
 import { type Supplier, type InsertSupplier, type UpdateSupplier, type Alert, type InsertAlert } from "@shared/schema";
+import { determineSupplierSegment, type SupplierCriteria } from "@shared/scoring";
 import { randomUUID } from "crypto";
 
 export interface IStorage {
@@ -14,6 +15,9 @@ export interface IStorage {
   createAlert(alert: InsertAlert): Promise<Alert>;
   markAlertAsRead(id: string): Promise<boolean>;
   deleteAlert(id: string): Promise<boolean>;
+  
+  // Scoring operations
+  recalculateAllSegments(): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -159,6 +163,9 @@ export class MemStorage implements IStorage {
       this.suppliers.set(supplier.id, supplier);
     });
 
+    // Auto-recalculate segments using the new scoring algorithm
+    this.recalculateAllSegments();
+
     // Seed alerts
     const alert1: Alert = {
       id: randomUUID(),
@@ -198,7 +205,7 @@ export class MemStorage implements IStorage {
   async createSupplier(insertSupplier: InsertSupplier): Promise<Supplier> {
     const id = randomUUID();
     const supplier: Supplier = {
-      ...insertSupplier,
+      ...insertSupplier, segmentType: insertSupplier.segmentType as typeof insertSupplier.segmentType,
       id,
       createdAt: new Date(),
       updatedAt: new Date(),
@@ -213,7 +220,7 @@ export class MemStorage implements IStorage {
 
     const updated: Supplier = {
       ...existing,
-      ...updateSupplier,
+      ...updateSupplier, segmentType: updateSupplier.segmentType as any,
       updatedAt: new Date(),
     };
     this.suppliers.set(id, updated);
@@ -233,7 +240,7 @@ export class MemStorage implements IStorage {
   async createAlert(insertAlert: InsertAlert): Promise<Alert> {
     const id = randomUUID();
     const alert: Alert = {
-      ...insertAlert,
+      ...insertAlert, type: insertAlert.type as typeof insertAlert.type, severity: insertAlert.severity as typeof insertAlert.severity,
       id,
       createdAt: new Date(),
     };
@@ -252,6 +259,29 @@ export class MemStorage implements IStorage {
 
   async deleteAlert(id: string): Promise<boolean> {
     return this.alerts.delete(id);
+  }
+
+  // Recalculate segments for all suppliers using the new scoring algorithm
+  async recalculateAllSegments(): Promise<void> {
+    this.suppliers.forEach((supplier) => {
+      const criteria: SupplierCriteria = {
+        riskScore: parseFloat(supplier.riskScore),
+        performanceScore: parseFloat(supplier.performanceScore),
+        innovationPotential: supplier.innovationPotential,
+        supplierComplexity: supplier.supplierComplexity,
+        marketAvailability: supplier.marketAvailability,
+        businessCriticality: supplier.businessCriticality,
+        relationshipType: supplier.relationshipType,
+      };
+
+      const newSegment = determineSupplierSegment(criteria);
+      
+      // Update the supplier's segment if it's different
+      if (supplier.segmentType !== newSegment) {
+        supplier.segmentType = newSegment;
+        supplier.updatedAt = new Date();
+      }
+    });
   }
 }
 

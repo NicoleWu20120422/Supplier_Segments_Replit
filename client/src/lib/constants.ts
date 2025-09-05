@@ -109,3 +109,6 @@ export const formatPercentage = (value: string | number) => {
   const num = typeof value === "string" ? parseFloat(value) : value;
   return `${num.toFixed(1)}%`;
 };
+
+// Import shared scoring functions
+export { getSegmentRecommendation, calculateSupplierScore, determineSupplierSegment, type SupplierCriteria, type SegmentRecommendation } from "@shared/scoring";
