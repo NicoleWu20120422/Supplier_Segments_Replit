@@ -277,6 +277,7 @@ export class MemStorage implements IStorage {
       type: insertAlert.type as "risk" | "performance" | "contract" | "compliance",
       severity: insertAlert.severity as "low" | "medium" | "high" | "critical",
       supplierId: insertAlert.supplierId || null,
+      isRead: insertAlert.isRead || 0,
       id,
       createdAt: new Date(),
     };
