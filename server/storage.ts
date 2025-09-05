@@ -1,4 +1,12 @@
-import { type Supplier, type InsertSupplier, type UpdateSupplier, type Alert, type InsertAlert } from "@shared/schema";
+import { 
+  type Supplier, type InsertSupplier, type UpdateSupplier, type Alert, type InsertAlert,
+  type SupplierFinancials, type InsertSupplierFinancials,
+  type PerformanceMetrics, type InsertPerformanceMetrics,
+  type SlaMetrics, type InsertSlaMetrics,
+  type CostAnalysis, type InsertCostAnalysis,
+  type RiskPrediction, type InsertRiskPrediction,
+  type EnhancedAlert, type InsertEnhancedAlert
+} from "@shared/schema";
 import { determineSupplierSegment, type SupplierCriteria } from "@shared/scoring";
 import { randomUUID } from "crypto";
 
@@ -18,15 +26,52 @@ export interface IStorage {
   
   // Scoring operations
   recalculateAllSegments(): Promise<void>;
+  
+  // Financial Health Monitoring
+  getSupplierFinancials(supplierId: string): Promise<SupplierFinancials[]>;
+  createSupplierFinancials(financials: InsertSupplierFinancials): Promise<SupplierFinancials>;
+  updateSupplierFinancials(id: string, financials: Partial<InsertSupplierFinancials>): Promise<SupplierFinancials | undefined>;
+  
+  // Performance Analytics
+  getPerformanceMetrics(supplierId: string): Promise<PerformanceMetrics[]>;
+  createPerformanceMetrics(metrics: InsertPerformanceMetrics): Promise<PerformanceMetrics>;
+  
+  // SLA Monitoring
+  getSlaMetrics(supplierId: string): Promise<SlaMetrics[]>;
+  createSlaMetrics(sla: InsertSlaMetrics): Promise<SlaMetrics>;
+  
+  // Cost Analysis
+  getCostAnalysis(supplierId: string): Promise<CostAnalysis[]>;
+  createCostAnalysis(cost: InsertCostAnalysis): Promise<CostAnalysis>;
+  
+  // Risk Predictions
+  getRiskPredictions(supplierId: string): Promise<RiskPrediction[]>;
+  createRiskPrediction(prediction: InsertRiskPrediction): Promise<RiskPrediction>;
+  
+  // Enhanced Alerts
+  getEnhancedAlerts(): Promise<EnhancedAlert[]>;
+  createEnhancedAlert(alert: InsertEnhancedAlert): Promise<EnhancedAlert>;
 }
 
 export class MemStorage implements IStorage {
   private suppliers: Map<string, Supplier>;
   private alerts: Map<string, Alert>;
+  private supplierFinancials: Map<string, SupplierFinancials>;
+  private performanceMetrics: Map<string, PerformanceMetrics>;
+  private slaMetrics: Map<string, SlaMetrics>;
+  private costAnalysis: Map<string, CostAnalysis>;
+  private riskPredictions: Map<string, RiskPrediction>;
+  private enhancedAlerts: Map<string, EnhancedAlert>;
 
   constructor() {
     this.suppliers = new Map();
     this.alerts = new Map();
+    this.supplierFinancials = new Map();
+    this.performanceMetrics = new Map();
+    this.slaMetrics = new Map();
+    this.costAnalysis = new Map();
+    this.riskPredictions = new Map();
+    this.enhancedAlerts = new Map();
     this.seedInitialData();
   }
 
@@ -192,6 +237,187 @@ export class MemStorage implements IStorage {
     [alert1, alert2].forEach(alert => {
       this.alerts.set(alert.id, alert);
     });
+
+    // Seed financial health data
+    const financial1: SupplierFinancials = {
+      id: randomUUID(),
+      supplierId: innovative1.id,
+      creditRating: "BBB" as const,
+      creditScore: 720,
+      bankruptcyRisk: "2.3",
+      financialStability: "good" as const,
+      revenue: "125000000.00",
+      profitMargin: "8.5",
+      debtToEquity: "0.65",
+      liquidityRatio: "1.4",
+      dataSource: "Dun & Bradstreet",
+      lastUpdated: new Date(),
+      createdAt: new Date(),
+    } as SupplierFinancials;
+
+    const financial2: SupplierFinancials = {
+      id: randomUUID(),
+      supplierId: switch1.id,
+      creditRating: "B" as const,
+      creditScore: 580,
+      bankruptcyRisk: "15.7",
+      financialStability: "poor" as const,
+      revenue: "45000000.00",
+      profitMargin: "2.1",
+      debtToEquity: "2.3",
+      liquidityRatio: "0.8",
+      dataSource: "Internal Assessment",
+      lastUpdated: new Date(),
+      createdAt: new Date(),
+    } as SupplierFinancials;
+
+    [financial1, financial2].forEach(financial => {
+      this.supplierFinancials.set(financial.id, financial);
+    });
+
+    // Seed performance metrics
+    const performance1: PerformanceMetrics = {
+      id: randomUUID(),
+      supplierId: innovative1.id,
+      metricType: "delivery" as const,
+      value: "94.2",
+      target: "95.0",
+      benchmark: "92.5",
+      trend: "improving" as const,
+      period: "2024-Q1",
+      notes: "Strong delivery performance with consistent improvement",
+      createdAt: new Date(),
+    } as PerformanceMetrics;
+
+    const performance2: PerformanceMetrics = {
+      id: randomUUID(),
+      supplierId: switch1.id,
+      metricType: "quality" as const,
+      value: "78.5",
+      target: "95.0",
+      benchmark: "92.0",
+      trend: "declining" as const,
+      period: "2024-Q1",
+      notes: "Quality issues requiring immediate attention",
+      createdAt: new Date(),
+    } as PerformanceMetrics;
+
+    [performance1, performance2].forEach(perf => {
+      this.performanceMetrics.set(perf.id, perf);
+    });
+
+    // Seed SLA metrics
+    const sla1: SlaMetrics = {
+      id: randomUUID(),
+      supplierId: innovative1.id,
+      slaType: "delivery_time" as const,
+      target: "7.0",
+      actual: "6.8",
+      achievement: "97.1",
+      status: "met" as const,
+      penaltyApplied: false,
+      penaltyAmount: "0.00",
+      period: "2024-03",
+      createdAt: new Date(),
+    } as SlaMetrics;
+
+    const sla2: SlaMetrics = {
+      id: randomUUID(),
+      supplierId: switch1.id,
+      slaType: "quality_rate" as const,
+      target: "98.0",
+      actual: "89.5",
+      achievement: "91.3",
+      status: "missed" as const,
+      penaltyApplied: true,
+      penaltyAmount: "25000.00",
+      period: "2024-03",
+      createdAt: new Date(),
+    } as SlaMetrics;
+
+    [sla1, sla2].forEach(sla => {
+      this.slaMetrics.set(sla.id, sla);
+    });
+
+    // Seed risk predictions
+    const risk1: RiskPrediction = {
+      id: randomUUID(),
+      supplierId: innovative1.id,
+      riskType: "financial" as const,
+      currentRiskScore: "9.2",
+      predictedRiskScore: "7.8",
+      confidence: "0.85",
+      timeHorizon: 90,
+      riskFactors: ["Supply chain disruption", "Geopolitical tensions"],
+      recommendedActions: ["Diversify suppliers", "Increase inventory buffer"],
+      alertThreshold: "8.5",
+      modelVersion: "v2.1",
+      createdAt: new Date(),
+    } as RiskPrediction;
+
+    const risk2: RiskPrediction = {
+      id: randomUUID(),
+      supplierId: switch1.id,
+      riskType: "operational" as const,
+      currentRiskScore: "8.7",
+      predictedRiskScore: "9.5",
+      confidence: "0.92",
+      timeHorizon: 30,
+      riskFactors: ["Poor performance trend", "Quality issues", "Financial instability"],
+      recommendedActions: ["Immediate replacement", "Emergency backup activation"],
+      alertThreshold: "8.0",
+      modelVersion: "v2.1",
+      createdAt: new Date(),
+    } as RiskPrediction;
+
+    [risk1, risk2].forEach(risk => {
+      this.riskPredictions.set(risk.id, risk);
+    });
+
+    // Seed enhanced alerts
+    const enhancedAlert1: EnhancedAlert = {
+      id: randomUUID(),
+      supplierId: innovative1.id,
+      category: "financial" as const,
+      subcategory: "Credit Rating Downgrade",
+      severity: "medium" as const,
+      title: "Credit Rating Under Review",
+      description: "TechCorp Solutions credit rating is under review by Moody's due to industry volatility",
+      source: "integration" as const,
+      confidence: "0.78",
+      impact: "medium" as const,
+      urgency: "low" as const,
+      escalationLevel: 0,
+      relatedAlerts: [],
+      actionItems: ["Monitor rating updates", "Prepare contingency plans"],
+      isRead: false,
+      isResolved: false,
+      createdAt: new Date(),
+    } as EnhancedAlert;
+
+    const enhancedAlert2: EnhancedAlert = {
+      id: randomUUID(),
+      supplierId: switch1.id,
+      category: "predictive" as const,
+      subcategory: "Performance Degradation",
+      severity: "critical" as const,
+      title: "Predicted Performance Decline",
+      description: "ML model predicts significant performance degradation within 30 days based on current trends",
+      source: "ml_model" as const,
+      confidence: "0.92",
+      impact: "high" as const,
+      urgency: "high" as const,
+      escalationLevel: 1,
+      relatedAlerts: [],
+      actionItems: ["Initiate supplier replacement process", "Activate backup suppliers"],
+      isRead: false,
+      isResolved: false,
+      createdAt: new Date(),
+    } as EnhancedAlert;
+
+    [enhancedAlert1, enhancedAlert2].forEach(alert => {
+      this.enhancedAlerts.set(alert.id, alert);
+    });
   }
 
   async getSuppliers(): Promise<Supplier[]> {
@@ -319,6 +545,118 @@ export class MemStorage implements IStorage {
         supplier.updatedAt = new Date();
       }
     });
+  }
+
+  // Financial Health Monitoring
+  async getSupplierFinancials(supplierId: string): Promise<SupplierFinancials[]> {
+    return Array.from(this.supplierFinancials.values()).filter(f => f.supplierId === supplierId);
+  }
+
+  async createSupplierFinancials(financials: InsertSupplierFinancials): Promise<SupplierFinancials> {
+    const id = randomUUID();
+    const financial: SupplierFinancials = {
+      ...financials,
+      id,
+      lastUpdated: new Date(),
+      createdAt: new Date(),
+    } as SupplierFinancials;
+    this.supplierFinancials.set(id, financial);
+    return financial;
+  }
+
+  async updateSupplierFinancials(id: string, financials: Partial<InsertSupplierFinancials>): Promise<SupplierFinancials | undefined> {
+    const existing = this.supplierFinancials.get(id);
+    if (!existing) return undefined;
+
+    const updated: SupplierFinancials = {
+      ...existing,
+      ...financials,
+      lastUpdated: new Date(),
+    } as SupplierFinancials;
+    this.supplierFinancials.set(id, updated);
+    return updated;
+  }
+
+  // Performance Analytics
+  async getPerformanceMetrics(supplierId: string): Promise<PerformanceMetrics[]> {
+    return Array.from(this.performanceMetrics.values()).filter(m => m.supplierId === supplierId);
+  }
+
+  async createPerformanceMetrics(metrics: InsertPerformanceMetrics): Promise<PerformanceMetrics> {
+    const id = randomUUID();
+    const metric: PerformanceMetrics = {
+      ...metrics,
+      id,
+      createdAt: new Date(),
+    } as PerformanceMetrics;
+    this.performanceMetrics.set(id, metric);
+    return metric;
+  }
+
+  // SLA Monitoring
+  async getSlaMetrics(supplierId: string): Promise<SlaMetrics[]> {
+    return Array.from(this.slaMetrics.values()).filter(s => s.supplierId === supplierId);
+  }
+
+  async createSlaMetrics(sla: InsertSlaMetrics): Promise<SlaMetrics> {
+    const id = randomUUID();
+    const slaMetric: SlaMetrics = {
+      ...sla,
+      id,
+      createdAt: new Date(),
+    } as SlaMetrics;
+    this.slaMetrics.set(id, slaMetric);
+    return slaMetric;
+  }
+
+  // Cost Analysis
+  async getCostAnalysis(supplierId: string): Promise<CostAnalysis[]> {
+    return Array.from(this.costAnalysis.values()).filter(c => c.supplierId === supplierId);
+  }
+
+  async createCostAnalysis(cost: InsertCostAnalysis): Promise<CostAnalysis> {
+    const id = randomUUID();
+    const analysis: CostAnalysis = {
+      ...cost,
+      id,
+      createdAt: new Date(),
+    } as CostAnalysis;
+    this.costAnalysis.set(id, analysis);
+    return analysis;
+  }
+
+  // Risk Predictions
+  async getRiskPredictions(supplierId: string): Promise<RiskPrediction[]> {
+    return Array.from(this.riskPredictions.values()).filter(r => r.supplierId === supplierId);
+  }
+
+  async createRiskPrediction(prediction: InsertRiskPrediction): Promise<RiskPrediction> {
+    const id = randomUUID();
+    const riskPred: RiskPrediction = {
+      ...prediction,
+      id,
+      createdAt: new Date(),
+    } as RiskPrediction;
+    this.riskPredictions.set(id, riskPred);
+    return riskPred;
+  }
+
+  // Enhanced Alerts
+  async getEnhancedAlerts(): Promise<EnhancedAlert[]> {
+    return Array.from(this.enhancedAlerts.values()).sort((a, b) => 
+      new Date(b.createdAt!).getTime() - new Date(a.createdAt!).getTime()
+    );
+  }
+
+  async createEnhancedAlert(alert: InsertEnhancedAlert): Promise<EnhancedAlert> {
+    const id = randomUUID();
+    const enhancedAlert: EnhancedAlert = {
+      ...alert,
+      id,
+      createdAt: new Date(),
+    } as EnhancedAlert;
+    this.enhancedAlerts.set(id, enhancedAlert);
+    return enhancedAlert;
   }
 }
 

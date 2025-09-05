@@ -9,6 +9,7 @@ import { Eye, Edit, MoreVertical, Search, Download, Building } from "lucide-reac
 import { useSuppliers } from "@/hooks/use-suppliers";
 import { SUPPLIER_SEGMENTS, getRiskLevel, RISK_LEVELS, formatCurrency, formatPercentage } from "@/lib/constants";
 import type { Supplier } from "@shared/schema";
+import { Link } from "wouter";
 
 interface SupplierTableProps {
   onEdit?: (supplier: Supplier) => void;
@@ -180,14 +181,15 @@ export default function SupplierTable({ onEdit, onView }: SupplierTableProps) {
                   
                   <TableCell>
                     <div className="flex items-center space-x-1">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => onView?.(supplier)}
-                        data-testid={`view-supplier-${supplier.id}`}
-                      >
-                        <Eye className="w-4 h-4" />
-                      </Button>
+                      <Link to={`/suppliers/${supplier.id}`}>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          data-testid={`view-supplier-${supplier.id}`}
+                        >
+                          <Eye className="w-4 h-4" />
+                        </Button>
+                      </Link>
                       <Button
                         variant="ghost"
                         size="icon"
