@@ -1,0 +1,790 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supplier Segmentation Tool - Professional Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    popover: {
+                        DEFAULT: "var(--popover)",
+                        foreground: "var(--popover-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                    chart: {
+                        "1": "var(--chart-1)",
+                        "2": "var(--chart-2)",
+                        "3": "var(--chart-3)",
+                        "4": "var(--chart-4)",
+                        "5": "var(--chart-5)",
+                    }
+                },
+                fontFamily: {
+                    sans: ["var(--font-sans)"],
+                    serif: ["var(--font-serif)"],
+                    mono: ["var(--font-mono)"],
+                }
+            }
+        }
+    };
+    </script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --background: hsl(220 15% 97%);
+            --foreground: hsl(220 20% 20%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(220 20% 20%);
+            --popover: hsl(0 0% 100%);
+            --popover-foreground: hsl(220 20% 20%);
+            --primary: hsl(213 85% 55%);
+            --primary-foreground: hsl(0 0% 100%);
+            --secondary: hsl(220 15% 95%);
+            --secondary-foreground: hsl(220 20% 20%);
+            --muted: hsl(220 15% 95%);
+            --muted-foreground: hsl(220 20% 50%);
+            --accent: hsl(204 85% 65%);
+            --accent-foreground: hsl(0 0% 100%);
+            --destructive: hsl(0 85% 60%);
+            --destructive-foreground: hsl(0 0% 100%);
+            --border: hsl(220 15% 88%);
+            --input: hsl(220 15% 88%);
+            --ring: hsl(213 85% 55%);
+            --chart-1: hsl(213 85% 55%);
+            --chart-2: hsl(204 85% 65%);
+            --chart-3: hsl(190 85% 60%);
+            --chart-4: hsl(35 85% 65%);
+            --chart-5: hsl(0 85% 60%);
+            --radius: 8px;
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        .dark {
+            --background: hsl(220 20% 8%);
+            --foreground: hsl(220 15% 92%);
+            --card: hsl(220 20% 12%);
+            --card-foreground: hsl(220 15% 92%);
+            --popover: hsl(220 20% 12%);
+            --popover-foreground: hsl(220 15% 92%);
+            --primary: hsl(213 75% 65%);
+            --primary-foreground: hsl(220 20% 8%);
+            --secondary: hsl(220 20% 15%);
+            --secondary-foreground: hsl(220 15% 92%);
+            --muted: hsl(220 20% 15%);
+            --muted-foreground: hsl(220 15% 60%);
+            --accent: hsl(204 75% 70%);
+            --accent-foreground: hsl(220 20% 8%);
+            --destructive: hsl(0 75% 65%);
+            --destructive-foreground: hsl(220 15% 92%);
+            --border: hsl(220 20% 20%);
+            --input: hsl(220 20% 20%);
+            --ring: hsl(213 75% 65%);
+        }
+
+        .supplier-card {
+            transition: all 0.2s ease;
+        }
+
+        .supplier-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2px;
+            background: var(--border);
+        }
+
+        .matrix-quadrant {
+            min-height: 200px;
+            background: var(--card);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .supplier-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            position: absolute;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .supplier-dot:hover {
+            transform: scale(1.2);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .risk-high { background-color: hsl(0 85% 60%); }
+        .risk-medium { background-color: hsl(35 85% 65%); }
+        .risk-low { background-color: hsl(120 85% 55%); }
+
+        .chart-container {
+            height: 300px;
+            background: var(--card);
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+
+<body class="bg-background text-foreground font-sans">
+    <!-- @COMPONENT: Header [Main navigation and user controls] -->
+    <header class="bg-card border-b border-border shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-4">
+                    <div class="flex-shrink-0">
+                        <i class="fas fa-network-wired text-primary text-2xl"></i>
+                    </div>
+                    <div class="hidden md:block">
+                        <h1 class="text-xl font-bold text-foreground">Supplier Segmentation</h1>
+                    </div>
+                </div>
+
+                <nav class="hidden md:flex items-center space-x-8">
+                    <a href="#" class="text-primary font-medium border-b-2 border-primary pb-2">Dashboard</a>
+                    <a href="#" class="text-muted-foreground hover:text-foreground transition-colors">Matrix</a>
+                    <a href="#" class="text-muted-foreground hover:text-foreground transition-colors">Suppliers</a>
+                    <a href="#" class="text-muted-foreground hover:text-foreground transition-colors">Reports</a>
+                    <a href="#" class="text-muted-foreground hover:text-foreground transition-colors">Settings</a>
+                </nav>
+
+                <div class="flex items-center space-x-4">
+                    <button class="text-muted-foreground hover:text-foreground p-2">
+                        <i class="fas fa-bell text-lg"></i>
+                        <span class="absolute -mt-1 ml-2 bg-destructive text-destructive-foreground text-xs rounded-full px-1">3</span>
+                    </button>
+                    <button class="text-muted-foreground hover:text-foreground p-2">
+                        <i class="fas fa-cog text-lg"></i>
+                    </button>
+                    <div class="flex items-center space-x-2">
+                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=32&h=32" alt="User profile" class="w-8 h-8 rounded-full">
+                        <span class="hidden sm:block text-sm font-medium">John Chen</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- @COMPONENT: AlertBanner [Risk alerts and notifications] -->
+        <div class="mb-6">
+            <div class="bg-destructive/10 border border-destructive/20 rounded-lg p-4 mb-4">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-triangle text-destructive mr-3"></i>
+                    <div>
+                        <h4 class="font-semibold text-destructive">High Risk Alert</h4>
+                        <p class="text-sm text-destructive/80">3 strategic suppliers show elevated risk scores requiring immediate attention</p>
+                    </div>
+                    <button class="ml-auto text-destructive hover:text-destructive/80">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: AlertBanner -->
+
+        <!-- @COMPONENT: Dashboard Overview [Key metrics and KPIs] -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-card p-6 rounded-lg border border-border shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-muted-foreground">Total Suppliers</p>
+                        <p class="text-3xl font-bold text-foreground">1,247</p>
+                    </div>
+                    <div class="p-3 bg-primary/10 rounded-lg">
+                        <i class="fas fa-building text-primary text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center text-sm">
+                    <span class="text-chart-3 font-medium">↗ 8.2%</span>
+                    <span class="text-muted-foreground ml-2">vs last month</span>
+                </div>
+            </div>
+
+            <div class="bg-card p-6 rounded-lg border border-border shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-muted-foreground">Annual Spend</p>
+                        <p class="text-3xl font-bold text-foreground">$48.7M</p>
+                    </div>
+                    <div class="p-3 bg-accent/10 rounded-lg">
+                        <i class="fas fa-dollar-sign text-accent text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center text-sm">
+                    <span class="text-chart-3 font-medium">↗ 12.4%</span>
+                    <span class="text-muted-foreground ml-2">vs last year</span>
+                </div>
+            </div>
+
+            <div class="bg-card p-6 rounded-lg border border-border shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-muted-foreground">Risk Score</p>
+                        <p class="text-3xl font-bold text-foreground">6.8</p>
+                    </div>
+                    <div class="p-3 bg-destructive/10 rounded-lg">
+                        <i class="fas fa-shield-alt text-destructive text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center text-sm">
+                    <span class="text-destructive font-medium">↗ 2.1</span>
+                    <span class="text-muted-foreground ml-2">vs last quarter</span>
+                </div>
+            </div>
+
+            <div class="bg-card p-6 rounded-lg border border-border shadow-sm">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-muted-foreground">Performance</p>
+                        <p class="text-3xl font-bold text-foreground">94.2%</p>
+                    </div>
+                    <div class="p-3 bg-chart-3/10 rounded-lg">
+                        <i class="fas fa-chart-line text-chart-3 text-xl"></i>
+                    </div>
+                </div>
+                <div class="mt-4 flex items-center text-sm">
+                    <span class="text-chart-3 font-medium">↗ 1.8%</span>
+                    <span class="text-muted-foreground ml-2">vs last month</span>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Dashboard Overview -->
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- @COMPONENT: KraljicMatrix [Interactive 2x2 supplier positioning grid] -->
+            <div class="lg:col-span-2">
+                <div class="bg-card rounded-lg border border-border shadow-sm p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-xl font-bold text-foreground">Kraljic Matrix</h2>
+                        <div class="flex items-center space-x-2">
+                            <button class="px-3 py-1 bg-secondary text-secondary-foreground rounded-md text-sm hover:bg-secondary/80">
+                                <i class="fas fa-download mr-2"></i>Export
+                            </button>
+                            <button class="px-3 py-1 bg-primary text-primary-foreground rounded-md text-sm hover:bg-primary/90">
+                                <i class="fas fa-edit mr-2"></i>Edit
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <!-- Matrix Labels -->
+                        <div class="absolute -top-8 left-1/2 transform -translate-x-1/2 text-sm font-medium text-muted-foreground">
+                            Profit Impact →
+                        </div>
+                        <div class="absolute -left-16 top-1/2 transform -translate-y-1/2 -rotate-90 text-sm font-medium text-muted-foreground">
+                            Supply Risk →
+                        </div>
+
+                        <!-- Matrix Grid -->
+                        <div class="matrix-grid rounded-lg overflow-hidden">
+                            <!-- Strategic Quadrant -->
+                            <div class="matrix-quadrant p-4 bg-destructive/5 border-2 border-dashed border-destructive/30">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="text-sm font-semibold text-destructive">Strategic</h3>
+                                    <span class="text-xs text-muted-foreground">18 suppliers</span>
+                                </div>
+                                <p class="text-xs text-muted-foreground mb-4">High Impact • High Risk</p>
+                                
+                                <!-- Supplier dots positioned within quadrant -->
+                                <div class="supplier-dot risk-high" style="top: 30%; left: 20%;" title="TechCorp Solutions - Critical Technology"></div>
+                                <div class="supplier-dot risk-high" style="top: 60%; left: 40%;" title="GlobalSteel Ltd - Raw Materials"></div>
+                                <div class="supplier-dot risk-medium" style="top: 45%; left: 70%;" title="Advanced Components - Electronics"></div>
+                                <div class="supplier-dot risk-high" style="top: 75%; left: 25%;" title="Specialty Logistics - Transportation"></div>
+                            </div>
+
+                            <!-- Leverage Quadrant -->
+                            <div class="matrix-quadrant p-4 bg-primary/5 border-2 border-dashed border-primary/30">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="text-sm font-semibold text-primary">Leverage</h3>
+                                    <span class="text-xs text-muted-foreground">42 suppliers</span>
+                                </div>
+                                <p class="text-xs text-muted-foreground mb-4">High Impact • Low Risk</p>
+                                
+                                <div class="supplier-dot risk-low" style="top: 25%; left: 35%;" title="Standard Materials Inc"></div>
+                                <div class="supplier-dot risk-low" style="top: 50%; left: 60%;" title="Bulk Commodities Co"></div>
+                                <div class="supplier-dot risk-medium" style="top: 70%; left: 20%;" title="Volume Plastics Ltd"></div>
+                                <div class="supplier-dot risk-low" style="top: 35%; left: 75%;" title="Mass Production Systems"></div>
+                            </div>
+
+                            <!-- Bottleneck Quadrant -->
+                            <div class="matrix-quadrant p-4 bg-chart-4/5 border-2 border-dashed border-chart-4/30">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="text-sm font-semibold text-chart-4">Bottleneck</h3>
+                                    <span class="text-xs text-muted-foreground">67 suppliers</span>
+                                </div>
+                                <p class="text-xs text-muted-foreground mb-4">Low Impact • High Risk</p>
+                                
+                                <div class="supplier-dot risk-medium" style="top: 40%; left: 30%;" title="Niche Components"></div>
+                                <div class="supplier-dot risk-high" style="top: 65%; left: 55%;" title="Rare Materials Ltd"></div>
+                                <div class="supplier-dot risk-medium" style="top: 20%; left: 70%;" title="Specialty Tools Inc"></div>
+                            </div>
+
+                            <!-- Non-Critical Quadrant -->
+                            <div class="matrix-quadrant p-4 bg-muted/20 border-2 border-dashed border-muted">
+                                <div class="flex items-center justify-between mb-2">
+                                    <h3 class="text-sm font-semibold text-muted-foreground">Non-Critical</h3>
+                                    <span class="text-xs text-muted-foreground">1,120 suppliers</span>
+                                </div>
+                                <p class="text-xs text-muted-foreground mb-4">Low Impact • Low Risk</p>
+                                
+                                <div class="supplier-dot risk-low" style="top: 30%; left: 40%;" title="Office Supplies Co"></div>
+                                <div class="supplier-dot risk-low" style="top: 55%; left: 20%;" title="General Services"></div>
+                                <div class="supplier-dot risk-low" style="top: 70%; left: 65%;" title="Standard Parts Ltd"></div>
+                                <div class="supplier-dot risk-low" style="top: 25%; left: 80%;" title="Basic Materials"></div>
+                            </div>
+                        </div>
+
+                        <!-- Legend -->
+                        <div class="mt-4 flex items-center justify-center space-x-6">
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 rounded-full risk-high"></div>
+                                <span class="text-xs text-muted-foreground">High Risk</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 rounded-full risk-medium"></div>
+                                <span class="text-xs text-muted-foreground">Medium Risk</span>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <div class="w-3 h-3 rounded-full risk-low"></div>
+                                <span class="text-xs text-muted-foreground">Low Risk</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: KraljicMatrix -->
+
+            <!-- @COMPONENT: SupplierInsights [Key supplier metrics and alerts] -->
+            <div class="space-y-6">
+                <div class="bg-card rounded-lg border border-border shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-foreground mb-4">Top Risk Suppliers</h3>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-destructive/5 rounded-lg border border-destructive/20">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-2 h-2 bg-destructive rounded-full"></div>
+                                <div>
+                                    <p class="font-medium text-foreground text-sm">TechCorp Solutions</p>
+                                    <p class="text-xs text-muted-foreground">Strategic • $2.4M annual</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-sm font-bold text-destructive">9.2</span>
+                                <p class="text-xs text-muted-foreground">Risk Score</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-chart-4/5 rounded-lg border border-chart-4/20">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-2 h-2 bg-chart-4 rounded-full"></div>
+                                <div>
+                                    <p class="font-medium text-foreground text-sm">GlobalSteel Ltd</p>
+                                    <p class="text-xs text-muted-foreground">Strategic • $1.8M annual</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-sm font-bold text-chart-4">8.7</span>
+                                <p class="text-xs text-muted-foreground">Risk Score</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-chart-4/5 rounded-lg border border-chart-4/20">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-2 h-2 bg-chart-4 rounded-full"></div>
+                                <div>
+                                    <p class="font-medium text-foreground text-sm">Rare Materials Ltd</p>
+                                    <p class="text-xs text-muted-foreground">Bottleneck • $340K annual</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-sm font-bold text-chart-4">7.9</span>
+                                <p class="text-xs text-muted-foreground">Risk Score</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="w-full mt-4 text-sm text-primary hover:text-primary/80 font-medium">
+                        View all high-risk suppliers →
+                    </button>
+                </div>
+
+                <div class="bg-card rounded-lg border border-border shadow-sm p-6">
+                    <h3 class="text-lg font-semibold text-foreground mb-4">Performance Leaders</h3>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-3 bg-chart-3/10 rounded-lg border border-chart-3/20">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-2 h-2 bg-chart-3 rounded-full"></div>
+                                <div>
+                                    <p class="font-medium text-foreground text-sm">Standard Materials Inc</p>
+                                    <p class="text-xs text-muted-foreground">Leverage • $980K annual</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-sm font-bold text-chart-3">98.4%</span>
+                                <p class="text-xs text-muted-foreground">Performance</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-chart-3/10 rounded-lg border border-chart-3/20">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-2 h-2 bg-chart-3 rounded-full"></div>
+                                <div>
+                                    <p class="font-medium text-foreground text-sm">Bulk Commodities Co</p>
+                                    <p class="text-xs text-muted-foreground">Leverage • $1.2M annual</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-sm font-bold text-chart-3">97.1%</span>
+                                <p class="text-xs text-muted-foreground">Performance</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between p-3 bg-chart-3/10 rounded-lg border border-chart-3/20">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-2 h-2 bg-chart-3 rounded-full"></div>
+                                <div>
+                                    <p class="font-medium text-foreground text-sm">Advanced Components</p>
+                                    <p class="text-xs text-muted-foreground">Strategic • $1.6M annual</p>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-sm font-bold text-chart-3">96.8%</span>
+                                <p class="text-xs text-muted-foreground">Performance</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="w-full mt-4 text-sm text-primary hover:text-primary/80 font-medium">
+                        View performance rankings →
+                    </button>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: SupplierInsights -->
+        </div>
+
+        <!-- @COMPONENT: AnalyticsDashboard [Charts and data visualization] -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+            <div class="bg-card rounded-lg border border-border shadow-sm p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-lg font-semibold text-foreground">Supplier Distribution</h3>
+                    <select class="px-3 py-1 bg-secondary text-secondary-foreground border border-border rounded-md text-sm">
+                        <option>Last 12 months</option>
+                        <option>Last 6 months</option>
+                        <option>Last quarter</option>
+                    </select>
+                </div>
+                <div class="chart-container">
+                    <div class="text-center text-muted-foreground">
+                        <i class="fas fa-chart-pie text-4xl mb-4 text-muted-foreground/50"></i>
+                        <p class="text-sm">Interactive donut chart showing supplier distribution across quadrants</p>
+                        <!-- @FUNCTIONALITY: Implement Chart.js or D3.js donut chart -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-card rounded-lg border border-border shadow-sm p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-lg font-semibold text-foreground">Risk Trend Analysis</h3>
+                    <select class="px-3 py-1 bg-secondary text-secondary-foreground border border-border rounded-md text-sm">
+                        <option>All Categories</option>
+                        <option>Strategic</option>
+                        <option>Leverage</option>
+                        <option>Bottleneck</option>
+                    </select>
+                </div>
+                <div class="chart-container">
+                    <div class="text-center text-muted-foreground">
+                        <i class="fas fa-chart-line text-4xl mb-4 text-muted-foreground/50"></i>
+                        <p class="text-sm">Time series chart showing risk score trends over time</p>
+                        <!-- @FUNCTIONALITY: Implement Chart.js line chart with time series data -->
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: AnalyticsDashboard -->
+
+        <!-- @COMPONENT: SupplierDataTable [Searchable and filterable supplier list] -->
+        <div class="bg-card rounded-lg border border-border shadow-sm p-6 mt-8">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-lg font-semibold text-foreground">Supplier Database</h3>
+                <div class="flex items-center space-x-4">
+                    <div class="relative">
+                        <input type="text" placeholder="Search suppliers..." class="pl-10 pr-4 py-2 bg-background border border-border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground"></i>
+                    </div>
+                    <select class="px-3 py-2 bg-background border border-border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+                        <option>All Quadrants</option>
+                        <option>Strategic</option>
+                        <option>Leverage</option>
+                        <option>Bottleneck</option>
+                        <option>Non-Critical</option>
+                    </select>
+                    <button class="px-4 py-2 bg-primary text-primary-foreground rounded-md text-sm hover:bg-primary/90">
+                        <i class="fas fa-download mr-2"></i>Export
+                    </button>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead>
+                        <tr class="border-b border-border">
+                            <th class="text-left py-3 px-4 text-sm font-semibold text-muted-foreground">Supplier</th>
+                            <th class="text-left py-3 px-4 text-sm font-semibold text-muted-foreground">Quadrant</th>
+                            <th class="text-left py-3 px-4 text-sm font-semibold text-muted-foreground">Annual Spend</th>
+                            <th class="text-left py-3 px-4 text-sm font-semibold text-muted-foreground">Risk Score</th>
+                            <th class="text-left py-3 px-4 text-sm font-semibold text-muted-foreground">Performance</th>
+                            <th class="text-left py-3 px-4 text-sm font-semibold text-muted-foreground">ESG Score</th>
+                            <th class="text-left py-3 px-4 text-sm font-semibold text-muted-foreground">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody data-mock="true">
+                        <!-- @MAP: suppliers.map(supplier => ( -->
+                        <tr class="border-b border-border hover:bg-muted/50">
+                            <td class="py-3 px-4">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-building text-primary text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-foreground text-sm" data-bind="supplier.name">TechCorp Solutions</p>
+                                        <p class="text-xs text-muted-foreground" data-bind="supplier.category">Technology Hardware</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-destructive/10 text-destructive" data-bind="supplier.quadrant">Strategic</span>
+                            </td>
+                            <td class="py-3 px-4 text-sm text-foreground" data-bind="supplier.annualSpend">$2,400,000</td>
+                            <td class="py-3 px-4">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-sm font-medium text-destructive" data-bind="supplier.riskScore">9.2</span>
+                                    <div class="w-16 h-2 bg-muted rounded-full">
+                                        <div class="h-full bg-destructive rounded-full" style="width: 92%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-sm font-medium text-chart-3" data-bind="supplier.performance">94.2%</span>
+                                    <div class="w-16 h-2 bg-muted rounded-full">
+                                        <div class="h-full bg-chart-3 rounded-full" style="width: 94%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-chart-3/10 text-chart-3" data-bind="supplier.esgScore">A</span>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="flex items-center space-x-2">
+                                    <button class="p-1 hover:bg-muted rounded" title="View Details">
+                                        <i class="fas fa-eye text-muted-foreground text-sm"></i>
+                                    </button>
+                                    <button class="p-1 hover:bg-muted rounded" title="Edit">
+                                        <i class="fas fa-edit text-muted-foreground text-sm"></i>
+                                    </button>
+                                    <button class="p-1 hover:bg-muted rounded" title="More Options">
+                                        <i class="fas fa-ellipsis-v text-muted-foreground text-sm"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        
+                        <tr class="border-b border-border hover:bg-muted/50">
+                            <td class="py-3 px-4">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-building text-primary text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-foreground text-sm">Standard Materials Inc</p>
+                                        <p class="text-xs text-muted-foreground">Raw Materials</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary/10 text-primary">Leverage</span>
+                            </td>
+                            <td class="py-3 px-4 text-sm text-foreground">$980,000</td>
+                            <td class="py-3 px-4">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-sm font-medium text-chart-3">3.4</span>
+                                    <div class="w-16 h-2 bg-muted rounded-full">
+                                        <div class="h-full bg-chart-3 rounded-full" style="width: 34%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-sm font-medium text-chart-3">98.4%</span>
+                                    <div class="w-16 h-2 bg-muted rounded-full">
+                                        <div class="h-full bg-chart-3 rounded-full" style="width: 98%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-chart-3/10 text-chart-3">A+</span>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="flex items-center space-x-2">
+                                    <button class="p-1 hover:bg-muted rounded" title="View Details">
+                                        <i class="fas fa-eye text-muted-foreground text-sm"></i>
+                                    </button>
+                                    <button class="p-1 hover:bg-muted rounded" title="Edit">
+                                        <i class="fas fa-edit text-muted-foreground text-sm"></i>
+                                    </button>
+                                    <button class="p-1 hover:bg-muted rounded" title="More Options">
+                                        <i class="fas fa-ellipsis-v text-muted-foreground text-sm"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <tr class="border-b border-border hover:bg-muted/50">
+                            <td class="py-3 px-4">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-building text-primary text-sm"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-foreground text-sm">Rare Materials Ltd</p>
+                                        <p class="text-xs text-muted-foreground">Specialty Components</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-chart-4/10 text-chart-4">Bottleneck</span>
+                            </td>
+                            <td class="py-3 px-4 text-sm text-foreground">$340,000</td>
+                            <td class="py-3 px-4">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-sm font-medium text-chart-4">7.9</span>
+                                    <div class="w-16 h-2 bg-muted rounded-full">
+                                        <div class="h-full bg-chart-4 rounded-full" style="width: 79%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-sm font-medium text-chart-4">89.1%</span>
+                                    <div class="w-16 h-2 bg-muted rounded-full">
+                                        <div class="h-full bg-chart-4 rounded-full" style="width: 89%"></div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4">
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-chart-4/10 text-chart-4">B+</span>
+                            </td>
+                            <td class="py-3 px-4">
+                                <div class="flex items-center space-x-2">
+                                    <button class="p-1 hover:bg-muted rounded" title="View Details">
+                                        <i class="fas fa-eye text-muted-foreground text-sm"></i>
+                                    </button>
+                                    <button class="p-1 hover:bg-muted rounded" title="Edit">
+                                        <i class="fas fa-edit text-muted-foreground text-sm"></i>
+                                    </button>
+                                    <button class="p-1 hover:bg-muted rounded" title="More Options">
+                                        <i class="fas fa-ellipsis-v text-muted-foreground text-sm"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <!-- @END_MAP )) -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="flex items-center justify-between mt-4">
+                <p class="text-sm text-muted-foreground">Showing 1-10 of 1,247 suppliers</p>
+                <div class="flex items-center space-x-2">
+                    <button class="px-3 py-1 border border-border rounded-md text-sm text-muted-foreground hover:bg-muted" disabled>Previous</button>
+                    <button class="px-3 py-1 bg-primary text-primary-foreground rounded-md text-sm">1</button>
+                    <button class="px-3 py-1 border border-border rounded-md text-sm text-muted-foreground hover:bg-muted">2</button>
+                    <button class="px-3 py-1 border border-border rounded-md text-sm text-muted-foreground hover:bg-muted">3</button>
+                    <span class="px-2 text-muted-foreground">...</span>
+                    <button class="px-3 py-1 border border-border rounded-md text-sm text-muted-foreground hover:bg-muted">125</button>
+                    <button class="px-3 py-1 border border-border rounded-md text-sm text-muted-foreground hover:bg-muted">Next</button>
+                </div>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: SupplierDataTable -->
+    </div>
+
+    <script>
+        (function() {
+            // TODO: Implement drag-and-drop functionality for supplier positioning in matrix
+            // TODO: Implement real-time data updates and supplier segmentation recalculation
+            // TODO: Implement interactive charts using Chart.js or D3.js
+            // TODO: Implement supplier comparison and benchmarking tools
+            // TODO: Implement export functionality for reports and matrices
+            // TODO: Implement data validation and error handling for imports
+            // TODO: Implement search and filter capabilities across all supplier data
+            // TODO: Implement historical trend analysis and supplier migration tracking
+
+            // Basic interactivity for demo purposes
+            const supplierDots = document.querySelectorAll('.supplier-dot');
+            supplierDots.forEach(dot => {
+                dot.addEventListener('click', function() {
+                    console.log('Supplier clicked:', this.getAttribute('title'));
+                    // TODO: Show supplier detail modal
+                });
+            });
+
+            // Search functionality placeholder
+            const searchInput = document.querySelector('input[type="text"]');
+            if (searchInput) {
+                searchInput.addEventListener('input', function() {
+                    // TODO: Implement real-time search filtering
+                    console.log('Searching for:', this.value);
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
